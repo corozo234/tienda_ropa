@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "669102676250",
+    "project_id": "clase-practica-5-77",
+    "storage_bucket": "clase-practica-5-77.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:669102676250:android:e768348b4ecce0c24b74a3",
+        "android_client_info": {
+          "package_name": "com.example.tienda_ropa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKsofovg7kHbvnhD6ZIBf1k5glIxR8B0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

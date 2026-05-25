@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'firebase_options.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
@@ -10,335 +17,154 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'CRUD Firebase',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const HomePage(),
       debugShowCheckedModeBanner: false,
-      title: 'Patrick Fashion Store',
-      theme: ThemeData(primarySwatch: Colors.pink),
-      home: const LoginScreen(),
     );
   }
 }
 
-// ================= LOGIN =================
-
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    TextEditingController usuarioController = TextEditingController();
-    TextEditingController passwordController = TextEditingController();
-
-    return Scaffold(
-      appBar: AppBar(title: const Text("Inicio de Sesión"), centerTitle: true),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // LOGO DESDE img/Logo.png
-            Image.asset('img/Logo.png', height: 130),
-
-            const SizedBox(height: 15),
-
-            const Text(
-              "Patrick Fashion Store",
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.pink,
-                letterSpacing: 1,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            TextField(
-              controller: usuarioController,
-              decoration: const InputDecoration(
-                labelText: "Usuario",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Contraseña",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const HomeScreen()),
-                  );
-                },
-                child: const Text("Ingresar"),
-              ),
-            ),
-
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const RegistroScreen(),
-                  ),
-                );
-              },
-              child: const Text("Registrarse"),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<HomePage> createState() => _HomePageState();
 }
 
-// ================= HOME TABBAR =================
+class _HomePageState extends State<HomePage> {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final TextEditingController nombreCtrl = TextEditingController();
+  final TextEditingController precioCtrl = TextEditingController();
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text("Patrick Fashion Store"),
-          centerTitle: true,
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.man), text: "Hombre"),
-              Tab(icon: Icon(Icons.woman), text: "Mujer"),
-              Tab(icon: Icon(Icons.watch), text: "Accesorios"),
-            ],
-          ),
-        ),
-
-        body: const TabBarView(
-          children: [
-            // HOMBRE
-            ProductosScreen(
-              categoria: "Hombre",
-              productos: [
-                {
-                  "nombre": "Camiseta",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
-                },
-                {
-                  "nombre": "Chaqueta",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f",
-                },
-              ],
-            ),
-
-            // MUJER
-            ProductosScreen(
-              categoria: "Mujer",
-              productos: [
-                {
-                  "nombre": "Vestido",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1496747611176-843222e1e57c",
-                },
-                {
-                  "nombre": "Blusa",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1483985988355-763728e1935b",
-                },
-              ],
-            ),
-
-            // ACCESORIOS
-            ProductosScreen(
-              categoria: "Accesorios",
-              productos: [
-                {
-                  "nombre": "Bolso",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1584917865442-de89df76afd3",
-                },
-                {
-                  "nombre": "Reloj",
-                  "imagen":
-                      "https://images.unsplash.com/photo-1523170335258-f5ed11844a49",
-                },
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ================= PRODUCTOS =================
-
-class ProductosScreen extends StatelessWidget {
-  final String categoria;
-  final List<Map<String, String>> productos;
-
-  const ProductosScreen({
-    super.key,
-    required this.categoria,
-    required this.productos,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: productos.length,
-      itemBuilder: (context, index) {
-        return Card(
-          elevation: 5,
-          margin: const EdgeInsets.all(12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-
-          child: Column(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(15),
-                ),
-
-                child: Image.network(
-                  productos[index]["imagen"]!,
-                  height: 220,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.checkroom, color: Colors.pink),
-
-                title: Text(
-                  productos[index]["nombre"]!,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-
-                subtitle: Text("Categoría: $categoria"),
-
-                trailing: const Icon(Icons.shopping_cart),
-              ),
-            ],
-          ),
+  // CREAR
+  Future<void> agregarProducto() async {
+    if (nombreCtrl.text.isEmpty || precioCtrl.text.isEmpty) return;
+    try {
+      await db.collection("productos").add({
+        "nombre": nombreCtrl.text,
+        "precio": double.tryParse(precioCtrl.text) ?? 0.0,
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e")),
         );
-      },
+      }
+    }
+    nombreCtrl.clear();
+    precioCtrl.clear();
+    if (mounted) Navigator.pop(context);
+  }
+
+  // ACTUALIZAR
+  Future<void> actualizarProducto(String id) async {
+    if (nombreCtrl.text.isEmpty || precioCtrl.text.isEmpty) return;
+    try {
+      await db.collection("productos").doc(id).update({
+        "nombre": nombreCtrl.text,
+        "precio": double.tryParse(precioCtrl.text) ?? 0.0,
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e")),
+        );
+      }
+    }
+    nombreCtrl.clear();
+    precioCtrl.clear();
+    if (mounted) Navigator.pop(context);
+  }
+
+  // ELIMINAR
+  Future<void> eliminarProducto(String id) async {
+    await db.collection("productos").doc(id).delete();
+  }
+
+  // FORMULARIO
+  void mostrarFormulario({String? docId, Map<String, dynamic>? datos}) {
+    if (datos != null) {
+      nombreCtrl.text = datos['nombre'] ?? '';
+      precioCtrl.text = datos['precio']?.toString() ?? '';
+    } else {
+      nombreCtrl.clear();
+      precioCtrl.clear();
+    }
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(docId == null ? "Agregar Producto" : "Editar Producto"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nombreCtrl,
+              decoration: const InputDecoration(labelText: "Nombre"),
+            ),
+            TextField(
+              controller: precioCtrl,
+              decoration: const InputDecoration(labelText: "Precio"),
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancelar")),
+          TextButton(
+            onPressed: () => docId == null ? agregarProducto() : actualizarProducto(docId),
+            child: const Text("Guardar"),
+          ),
+        ],
+      ),
     );
   }
-}
-
-// ================= REGISTRO =================
-
-class RegistroScreen extends StatelessWidget {
-  const RegistroScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Registro de Clientes"),
-        centerTitle: true,
+      appBar: AppBar(title: const Text("CRUD - Firebase Firestore")),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => mostrarFormulario(),
+        child: const Icon(Icons.add),
       ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: db.collection("productos").snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return const Center(child: Text("Ocurrió un error"));
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No hay productos"));
+          }
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          children: [
-            // LOGO DESDE img/Logo.png
-            Image.asset('img/Logo.png', height: 120),
-
-            const SizedBox(height: 20),
-
-            TextField(
-              decoration: const InputDecoration(
-                labelText: "Cédula",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.badge),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextField(
-              decoration: const InputDecoration(
-                labelText: "Nombre Completo",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextField(
-              decoration: const InputDecoration(
-                labelText: "Dirección",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.home),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextField(
-              decoration: const InputDecoration(
-                labelText: "Teléfono",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.phone),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextField(
-              decoration: const InputDecoration(
-                labelText: "Ciudad",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.location_city),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            SizedBox(
-              width: double.infinity,
-
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Cliente registrado correctamente"),
+          return ListView(
+            children: snapshot.data!.docs.map((doc) {
+              final datos = doc.data() as Map<String, dynamic>;
+              return ListTile(
+                title: Text(datos['nombre'] ?? ''),
+                subtitle: Text("Precio: \$${datos['precio']}"),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () => mostrarFormulario(docId: doc.id, datos: datos),
                     ),
-                  );
-                },
-
-                child: const Text("Guardar Registro"),
-              ),
-            ),
-          ],
-        ),
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => eliminarProducto(doc.id),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          );
+        },
       ),
     );
   }
