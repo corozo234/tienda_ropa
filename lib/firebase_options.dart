@@ -63,7 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '669102676250',
     projectId: 'clase-practica-5-77',
     storageBucket: 'clase-practica-5-77.firebasestorage.app',
-    iosBundleId: 'com.example.tiendaRopa',
+    iosBundleId: 'com.example.tienda_ropa',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -72,7 +72,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '669102676250',
     projectId: 'clase-practica-5-77',
     storageBucket: 'clase-practica-5-77.firebasestorage.app',
-    iosBundleId: 'com.example.tiendaRopa',
+    iosBundleId: 'com.example.tienda_ropa',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Permitir lectura a usuarios autenticados
+    match /usuarios/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == userId;
+      allow create: if request.auth != null;
+    }
+
+    // Permitir lectura pública de productos (catálogo)
+    match /productos/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                      exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+                      get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+      allow delete: if request.auth != null && 
+                       exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+                       get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+    }
+
+    // Carrito - solo lectura y escritura del propietario
+    match /carritos/{cartId} {
+      allow read, write: if request.auth.uid == cartId;
+    }
+
+    // Órdenes - lectura del propietario o admin
+    match /ordenes/{orderId} {
+      allow read: if request.auth != null && 
+                     (request.auth.uid == resource.data.usuarioId ||
+                      get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin');
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.usuarioId;
+      allow update: if request.auth != null && 
+                       (request.auth.uid == resource.data.usuarioId ||
+                        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin');
+    }
+
+    // Clientes - solo admin puede leer/escribir
+    match /clientes/{clienteId} {
+      allow read: if request.auth != null && 
+                     exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+                     get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+      allow write: if request.auth != null && 
+                      exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+                      get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+      allow create: if request.auth != null;
+    }
+
+    // Reservas - lectura del propietario o admin
+    match /reservas/{reservaId} {
+      allow read: if request.auth != null && 
+                     (request.auth.uid == resource.data.usuarioId ||
+                      get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin');
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.usuarioId;
+      allow update: if request.auth != null && 
+                       (request.auth.uid == resource.data.usuarioId ||
+                        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin');
+    }
+
+    // Contactos - solo admin puede leer
+    match /contactos/{contactId} {
+      allow read: if request.auth != null && 
+                     exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+                     get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+      allow create: if true;
+    }
+
+    // Denegar todo lo demás
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
